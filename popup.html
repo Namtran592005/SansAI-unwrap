@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Sans AI Unwrap</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <span class="wordmark">SANS AI UNWRAP</span>
+    <span class="tag">decode</span>
+  </header>
+
+  <main>
+    <label for="input">Văn bản đã bị làm rối (hoặc HTML snippet có nhúng font)</label>
+    <textarea id="input" rows="7" spellcheck="false" placeholder="Dán text từ trang web / bài đăng đã obscures, hoặc cả đoạn HTML có @font-face..."></textarea>
+
+    <div class="row">
+      <label class="file">Font .ttf (tuỳ chọn)
+        <input id="fontFile" type="file" accept=".ttf,font/ttf" />
+      </label>
+      <span id="fontName" class="muted">chưa nạp font</span>
+    </div>
+
+    <div class="checks">
+      <label><input id="undoBidi" type="checkbox" checked /> Hoàn nguyên cụm bidi</label>
+      <label><input id="foldHomoglyphs" type="checkbox" checked /> Đổi homoglyph về Latin</label>
+      <label><input id="stripInvisible" type="checkbox" checked /> Xoá ký tự vô hình</label>
+    </div>
+
+    <button id="decode" class="primary" type="button">Giải mã</button>
+
+    <label for="output">Kết quả</label>
+    <textarea id="output" rows="7" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button id="copy" class="secondary" type="button">Copy kết quả</button>
+      <span id="status" role="status" aria-live="polite" class="muted"></span>
+    </div>
+  </main>
+
+  <footer>Hoạt động cục bộ trên máy này · không gửi dữ liệu đi đâu</footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
