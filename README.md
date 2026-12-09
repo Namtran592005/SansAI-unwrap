@@ -72,7 +72,7 @@ Because the cipher font is embedded in the protected content itself, the mapping
 
 ## Usage
 
-The popup has two tabs:
+The popup has a **VI/EN language switch** in the header and two tabs:
 
 **01 · Text**
 
@@ -123,3 +123,4 @@ node test/files.mjs     "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Exte
 - Homoglyph reversal is heuristic: real Cyrillic/Greek text can be folded to Latin, so the popup has a toggle to disable it.
 - The bundled template font was copied from the installed Sans AI extension on this machine; it is included for personal/research use only.
 - PDF output needs the embedded font extracted first – the decoder does not do that step yet.
+- PDF text is rebuilt from glyph positions heuristically; scanned/image-only PDFs need OCR, which is not supported.

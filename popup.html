@@ -9,98 +9,104 @@
 <body>
   <header class="masthead">
     <h1 class="wordmark">UNWRAP.</h1>
-    <span class="tag"><span class="version">v1.1</span><span class="signal" aria-hidden="true"></span></span>
+    <span class="tag">
+      <span class="version">v1.2</span>
+      <button id="lang" class="lang" type="button" aria-label="Switch language / Đổi ngôn ngữ">
+        <span class="lang-opt" data-lang="vi">VI</span><span class="lang-opt" data-lang="en">EN</span>
+      </button>
+      <span class="signal" aria-hidden="true"></span>
+    </span>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Chế độ giải mã">
-    <button id="tab-text" role="tab" type="button" aria-selected="true" aria-controls="panel-text"><span class="n" aria-hidden="true">01</span>Văn bản</button>
-    <button id="tab-file" role="tab" type="button" aria-selected="false" aria-controls="panel-file" tabindex="-1"><span class="n" aria-hidden="true">02</span>File</button>
+    <button id="tab-text" role="tab" type="button" aria-selected="true" aria-controls="panel-text"><span class="n" aria-hidden="true">01</span><span data-i18n="tab.text">Văn bản</span></button>
+    <button id="tab-file" role="tab" type="button" aria-selected="false" aria-controls="panel-file" tabindex="-1"><span class="n" aria-hidden="true">02</span><span data-i18n="tab.file">File</span></button>
   </div>
 
   <main>
     <section id="panel-text" class="card panel" role="tabpanel" aria-labelledby="tab-text">
       <details class="howto">
-        <summary><span><span class="q" aria-hidden="true">?</span>Cách dùng</span><span class="plus" aria-hidden="true"></span></summary>
+        <summary><span><span class="q" aria-hidden="true">?</span><span data-i18n="howto">Cách dùng</span></span><span class="plus" aria-hidden="true"></span></summary>
         <ol>
-          <li><span>Copy văn bản đã bị Sans AI làm rối, hoặc cả đoạn HTML có nhúng <code>@font-face</code>.</span></li>
-          <li><span>Dán vào ô bên dưới. Font nhúng trong HTML được tự trích ra; nếu không có, chọn thêm file <strong>.ttf</strong>.</span></li>
-          <li><span>Bấm <strong>Giải mã</strong>. Người đọc lại đọc được bình thường.</span></li>
+          <li><span data-i18n-html="text.howto.1">Copy văn bản đã bị Sans AI làm rối, hoặc cả đoạn HTML có nhúng <code>@font-face</code>.</span></li>
+          <li><span data-i18n-html="text.howto.2">Dán vào ô bên dưới. Font nhúng trong HTML được tự trích ra; nếu không có, chọn thêm file <strong>.ttf</strong>.</span></li>
+          <li><span data-i18n-html="text.howto.3">Bấm <strong>Giải mã</strong>. Người đọc lại đọc được bình thường.</span></li>
         </ol>
       </details>
 
       <div class="caption-row">
-        <label class="caption" for="input">Văn bản bị làm rối</label>
-        <button id="clear" class="text-button" type="button">Xoá</button>
+        <label class="caption" for="input" data-i18n="text.caption">Văn bản bị làm rối</label>
+        <button id="clear" class="text-button" type="button" data-i18n="clear">Xoá</button>
       </div>
-      <textarea id="input" placeholder="Dán text bị Sans AI làm rối, hoặc cả đoạn HTML có @font-face..." spellcheck="false"></textarea>
+      <textarea id="input" placeholder="Dán text bị Sans AI làm rối, hoặc cả đoạn HTML có @font-face..." data-i18n-placeholder="text.placeholder" spellcheck="false"></textarea>
 
       <div class="caption-row">
-        <label class="caption" for="font-file">Font .ttf (tuỳ chọn)</label>
-        <span id="font-name" class="saved">tự trích từ HTML nếu có</span>
+        <label class="caption" for="font-file" data-i18n="font.caption">Font .ttf (tuỳ chọn)</label>
+        <span id="font-name" class="saved" data-i18n="font.none">tự trích từ HTML nếu có</span>
       </div>
       <input id="font-file" type="file" accept=".ttf,font/ttf" />
 
       <details class="advanced">
-        <summary>Tuỳ chọn<span class="plus" aria-hidden="true"></span></summary>
+        <summary><span data-i18n="options">Tuỳ chọn</span><span class="plus" aria-hidden="true"></span></summary>
         <div class="advanced-body">
-          <label class="toggle"><input id="undo-bidi" type="checkbox" checked><span>Hoàn nguyên cụm bidi</span></label>
-          <label class="toggle"><input id="fold-homoglyphs" type="checkbox" checked><span>Đổi homoglyph về Latin</span></label>
-          <label class="toggle"><input id="strip-invisible" type="checkbox" checked><span>Xoá ký tự vô hình</span></label>
+          <label class="toggle"><input id="undo-bidi" type="checkbox" checked><span data-i18n="opt.bidi">Hoàn nguyên cụm bidi</span></label>
+          <label class="toggle"><input id="fold-homoglyphs" type="checkbox" checked><span data-i18n="opt.homoglyph">Đổi homoglyph về Latin</span></label>
+          <label class="toggle"><input id="strip-invisible" type="checkbox" checked><span data-i18n="opt.invisible">Xoá ký tự vô hình</span></label>
         </div>
       </details>
 
-      <button id="decode" class="primary" type="button">Giải mã</button>
+      <button id="decode" class="primary" type="button" data-i18n="decode">Giải mã</button>
 
       <div class="split">
         <div class="reader">
-          <span class="caption">Bản giải mã</span>
+          <span class="caption" data-i18n="out.caption">Bản giải mã</span>
           <div id="output" class="plain-output"></div>
         </div>
         <div class="scraper">
-          <span class="caption">Máy đã đọc</span>
+          <span class="caption" data-i18n="scraped.caption">Máy đã đọc</span>
           <div id="scraped" class="scraped" aria-hidden="true"></div>
         </div>
       </div>
 
       <div class="button-row">
-        <button id="copy" class="secondary" type="button" disabled>Copy kết quả</button>
+        <button id="copy" class="secondary" type="button" disabled data-i18n="copy">Copy kết quả</button>
       </div>
-      <p class="hint">Giải mã 3 lớp của Sans AI: cụm bidi, font mã hoá (PUA), homoglyph + ký tự vô hình. Hoàn toàn cục bộ.</p>
+      <p class="hint" data-i18n="text.hint">Giải mã 3 lớp của Sans AI: cụm bidi, font mã hoá (PUA), homoglyph + ký tự vô hình. Hoàn toàn cục bộ.</p>
     </section>
 
     <section id="panel-file" class="card panel" role="tabpanel" aria-labelledby="tab-file" hidden>
       <details class="howto">
-        <summary><span><span class="q" aria-hidden="true">?</span>Cách dùng</span><span class="plus" aria-hidden="true"></span></summary>
+        <summary><span><span class="q" aria-hidden="true">?</span><span data-i18n="howto">Cách dùng</span></span><span class="plus" aria-hidden="true"></span></summary>
         <ol>
-          <li><span>Chuẩn bị file PDF hoặc Word (.docx) đã bị Sans AI làm rối.</span></li>
-          <li><span>Thả vào ô bên dưới hoặc bấm để chọn file.</span></li>
-          <li><span>Xem bản giải mã và tải lại dưới dạng <strong>.pdf</strong>, <strong>.docx</strong> hoặc <strong>.txt</strong>.</span></li>
+          <li><span data-i18n="file.howto.1">Chuẩn bị file PDF hoặc Word (.docx) đã bị Sans AI làm rối.</span></li>
+          <li><span data-i18n="file.howto.2">Thả vào ô bên dưới hoặc bấm để chọn file.</span></li>
+          <li><span data-i18n-html="file.howto.3">Xem bản giải mã và tải lại dưới dạng <strong>.pdf</strong>, <strong>.docx</strong> hoặc <strong>.txt</strong>.</span></li>
         </ol>
       </details>
 
-      <p class="lede">Dành cho PDF và Word. PDF được trích text + font nhúng; Word được đọc trực tiếp từ <code>word/document.xml</code>.</p>
+      <p class="lede" data-i18n-html="file.lede">Dành cho PDF và Word. PDF được trích text + font nhúng; Word được đọc trực tiếp từ <code>word/document.xml</code>.</p>
 
       <label id="drop" class="drop" for="file-input">
         <span class="page-icon" aria-hidden="true"></span>
-        <span class="drop-title">Thả PDF hoặc Word</span>
-        <span class="drop-sub">hoặc <span class="drop-choose">chọn file</span></span>
+        <span class="drop-title" data-i18n="drop.title">Thả PDF hoặc Word</span>
+        <span class="drop-sub" data-i18n-html="drop.sub">hoặc <span class="drop-choose">chọn file</span></span>
         <input id="file-input" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" class="sr-only" />
       </label>
 
       <div id="file-result" class="file-result" hidden>
         <p id="file-summary" class="display"></p>
         <div class="button-row">
-          <button id="save-txt" class="secondary" type="button">Tải .txt</button>
-          <button id="save-docx" class="secondary" type="button">Tải .docx</button>
-          <button id="save-pdf" class="secondary" type="button">Tải .pdf</button>
+          <button id="save-txt" class="secondary" type="button" data-i18n="save.txt">Tải .txt</button>
+          <button id="save-docx" class="secondary" type="button" data-i18n="save.docx">Tải .docx</button>
+          <button id="save-pdf" class="secondary" type="button" data-i18n="save.pdf">Tải .pdf</button>
         </div>
         <div class="reader">
-          <span class="caption">Bản giải mã</span>
+          <span class="caption" data-i18n="out.caption">Bản giải mã</span>
           <div id="file-output" class="plain-output file-output"></div>
         </div>
       </div>
 
-      <p class="hint">Xử lý cục bộ trên máy này, không upload. PDF cần font nhúng hoặc file .ttf để giải lớp font; file .docx đi qua lớp văn bản (bidi/homoglyph/vô hình).</p>
+      <p class="hint" data-i18n="file.hint">Xử lý cục bộ trên máy này, không upload. PDF cần font nhúng hoặc file .ttf để giải lớp font; file .docx đi qua lớp văn bản (bidi/homoglyph/vô hình).</p>
     </section>
 
     <p id="status" role="status" aria-live="polite"></p>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sans AI Unwrap",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Reverses Sans AI obfuscation: restores homoglyphs, invisible characters, bidi chunks and cipher-font text back to plain reading. Decodes text, PDF and Word files.",
   "action": {
     "default_popup": "popup.html",

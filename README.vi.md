@@ -72,7 +72,7 @@ Vì font mã hoá được nhúng ngay trong nội dung gửi đi, bảng ánh x
 
 ## Sử dụng
 
-Popup có hai tab:
+Popup có **nút chuyển ngôn ngữ VI/EN** ở header và hai tab:
 
 **01 · Văn bản**
 
@@ -123,3 +123,4 @@ node test/files.mjs     "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Exte
 - Việc đổi homoglyph là heuristic: văn bản Cyrillic/Greek thật có thể bị đổi nhầm về Latin, nên popup có toggle tắt.
 - Font template đi kèm được copy từ extension Sans AI đã cài trên máy này; chỉ dùng cho mục đích cá nhân/nghiên cứu.
 - PDF cần trích font nhúng ra trước – decoder hiện chưa làm bước đó.
+- Text PDF được dựng lại theo toạ độ glyph (heuristic); PDF dạng scan ảnh cần OCR – chưa hỗ trợ.
