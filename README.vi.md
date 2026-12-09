@@ -5,7 +5,7 @@
 
 # Sans AI Unwrap
 
-Extension Edge/Chrome (MV3) để **giải mã ngược** văn bản bị làm rối bởi [Sans AI](https://edge.microsoft.com/) ("the machine resistant font") – và qua đó chứng minh bằng thực nghiệm rằng cơ chế này là *obfuscation*, không phải mã hoá thật.
+Extension Edge/Chrome (MV3) để **giải mã ngược** văn bản bị làm rối bởi [Sans AI](https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai) ("the machine resistant font") – và qua đó chứng minh bằng thực nghiệm rằng cơ chế này là *obfuscation*, không phải mã hoá thật.
 
 ---
 

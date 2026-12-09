@@ -5,7 +5,7 @@
 
 # Sans AI Unwrap
 
-An Edge/Chrome (MV3) extension that **reverses** the text obfuscation produced by [Sans AI](https://edge.microsoft.com/) ("the machine resistant font") – and, in doing so, demonstrates that the scheme is obfuscation, not encryption.
+An Edge/Chrome (MV3) extension that **reverses** the text obfuscation produced by [Sans AI](https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai) ("the machine resistant font") – and, in doing so, demonstrates that the scheme is obfuscation, not encryption.
 
 ---
 
