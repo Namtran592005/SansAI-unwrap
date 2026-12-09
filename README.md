@@ -72,31 +72,51 @@ Because the cipher font is embedded in the protected content itself, the mapping
 
 ## Usage
 
+The popup has two tabs:
+
+**01 · Text**
+
 1. Copy obscured text – from a web page, a social post, or the whole HTML snippet with the embedded `@font-face`.
-2. Open the extension popup and paste it.
+2. Paste it into the input.
 3. If the text came from font mode, the embedded font is extracted automatically. If you only have the characters, also pick the `.ttf` Sans AI exported ("download font").
-4. Press **Decode**.
+4. Press **Decode**. The right panel shows what a machine read from the same text.
+
+**02 · File**
+
+1. Drop a PDF or Word (`.docx`) file that was obscured by Sans AI.
+2. PDFs are text-extracted and their embedded TrueType fonts recovered; Word files are read from `word/document.xml`.
+3. Every recovered font is shape-matched and the text layers (bidi, homoglyphs, invisibles) are undone.
+4. Download the decoded result as `.pdf`, `.docx` or `.txt`.
+
+The interface follows Sans AI's own design language (paper, ink, one signal colour, tabs as hardware keys) in green instead of red – it is a decoder, not an encoder.
 
 ## Test
 
-The round-trip test encodes sample text with Sans AI's own core code, decodes it with this project, and compares character by character:
+The round-trip tests encode sample text with Sans AI's own core code, decode it with this project, and compare character by character:
 
 ```powershell
 node test/roundtrip.mjs "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Extensions\deppnpihfgjhhfenghjjnjojemlhlnaj\4.5.8_0\background.js"
+node test/files.mjs     "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Extensions\deppnpihfgjhhfenghjjnjojemlhlnaj\4.5.8_0\background.js"
 ```
 
-Result: **100% exact round-trip** for font mode (including all 76 supported characters and Vietnamese diacritics that pass through unchanged) and for social mode.
+- `roundtrip.mjs`: **100% exact round-trip** for font mode (including all 76 supported characters and Vietnamese diacritics that pass through unchanged) and for social mode.
+- `files.mjs`: docx round-trip, PDF text round-trip, and an end-to-end protected PDF (embedded cipher font + ToUnicode CMap) that decodes back to the original sentence.
 
 ## Project layout
 
 | Path | Purpose |
 |---|---|
 | `manifest.json` | MV3 manifest, no host permissions |
-| `popup.html/css/js` | Decoder UI |
+| `popup.html/css/js` | Decoder UI (Text + File tabs) |
 | `lib/ttf.js` | Minimal TrueType parser (cmap, glyf, hmtx) |
 | `lib/decode.js` | Bidi / homoglyph / invisible / cipher-font reversal |
+| `lib/zip.js` | Zip reader/writer for docx archives |
+| `lib/docx.js` | Word text extraction and docx writing |
+| `lib/pdf-parse.js` | Minimal PDF reader: text, ToUnicode CMaps, embedded fonts |
+| `lib/pdf-write.js` | Simple text PDF generator |
 | `fonts/cipher-template.ttf` | Template font used for shape matching |
-| `test/roundtrip.mjs` | Automated round-trip test |
+| `test/roundtrip.mjs` | Text round-trip test |
+| `test/files.mjs` | File-mode tests (docx, PDF, protected PDF) |
 
 ## Caveats
 

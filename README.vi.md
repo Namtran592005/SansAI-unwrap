@@ -72,31 +72,51 @@ Vì font mã hoá được nhúng ngay trong nội dung gửi đi, bảng ánh x
 
 ## Sử dụng
 
+Popup có hai tab:
+
+**01 · Văn bản**
+
 1. Copy đoạn text bị làm rối – từ trang web, bài đăng mạng xã hội, hoặc cả đoạn HTML snippet có `@font-face`.
-2. Mở popup extension và dán vào.
+2. Dán vào ô nhập.
 3. Nếu văn bản đến từ font mode, font nhúng được tự trích ra. Nếu chỉ có chữ, chọn thêm file `.ttf` mà Sans AI xuất ra ("download font").
-4. Bấm **Giải mã / Decode**.
+4. Bấm **Giải mã**. Panel bên phải hiện những gì máy đã đọc được từ chính đoạn text đó.
+
+**02 · File**
+
+1. Thả file PDF hoặc Word (`.docx`) đã bị Sans AI làm rối.
+2. PDF được trích text và khôi phục các font TrueType nhúng; Word được đọc từ `word/document.xml`.
+3. Từng font khôi phục được so khớp hình dạng, rồi hoàn nguyên các lớp văn bản (bidi, homoglyph, ký tự vô hình).
+4. Tải kết quả giải mã dưới dạng `.pdf`, `.docx` hoặc `.txt`.
+
+Giao diện theo đúng ngôn ngữ thiết kế của Sans AI (paper, ink, một màu signal, tab kiểu phím cứng) nhưng là màu xanh lá thay vì đỏ – đây là decoder, không phải encoder.
 
 ## Kiểm thử
 
-Test round-trip mã hoá văn bản mẫu bằng chính code lõi của Sans AI, giải mã bằng dự án này, rồi so từng ký tự:
+Các test round-trip mã hoá văn bản mẫu bằng chính code lõi của Sans AI, giải mã bằng dự án này, rồi so từng ký tự:
 
 ```powershell
 node test/roundtrip.mjs "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Extensions\deppnpihfgjhhfenghjjnjojemlhlnaj\4.5.8_0\background.js"
+node test/files.mjs     "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Extensions\deppnpihfgjhhfenghjjnjojemlhlnaj\4.5.8_0\background.js"
 ```
 
-Kết quả: **round-trip chính xác 100%** với font mode (kể cả đủ 76 ký tự hỗ trợ và tiếng Việt có dấu đi qua nguyên vẹn) và với social mode.
+- `roundtrip.mjs`: **round-trip chính xác 100%** với font mode (kể cả đủ 76 ký tự hỗ trợ và tiếng Việt có dấu đi qua nguyên vẹn) và social mode.
+- `files.mjs`: round-trip docx, round-trip text PDF, và một PDF bảo vệ end-to-end (font mã hoá nhúng + ToUnicode CMap) giải mã về đúng câu gốc.
 
 ## Cấu trúc dự án
 
 | Đường dẫn | Mục đích |
 |---|---|
 | `manifest.json` | Manifest MV3, không có host permission |
-| `popup.html/css/js` | UI giải mã |
+| `popup.html/css/js` | UI giải mã (tab Văn bản + File) |
 | `lib/ttf.js` | Bộ parse TrueType tối giản (cmap, glyf, hmtx) |
 | `lib/decode.js` | Hoàn nguyên bidi / homoglyph / ký tự vô hình / font mã hoá |
+| `lib/zip.js` | Đọc/ghi zip cho file docx |
+| `lib/docx.js` | Trích text Word và ghi docx |
+| `lib/pdf-parse.js` | PDF reader tối giản: text, ToUnicode CMap, font nhúng |
+| `lib/pdf-write.js` | Sinh PDF text đơn giản |
 | `fonts/cipher-template.ttf` | Font template dùng để so khớp hình dạng |
-| `test/roundtrip.mjs` | Test round-trip tự động |
+| `test/roundtrip.mjs` | Test round-trip văn bản |
+| `test/files.mjs` | Test chế độ file (docx, PDF, PDF bảo vệ) |
 
 ## Lưu ý
 

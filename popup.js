@@ -7,18 +7,54 @@ import {
 } from './lib/decode.js';
 
 const $ = (id) => document.getElementById(id);
-const status = (text) => {
+const setStatus = (text) => {
   $('status').textContent = text;
 };
 
-let fontBytes = null;
+let selectedFont = null;
+let templatePromise = null;
+let lastDecoded = '';
 
-$('fontFile').addEventListener('change', async () => {
-  const file = $('fontFile').files?.[0];
+const loadTemplate = () => {
+  templatePromise ??= fetch(chrome.runtime.getURL('fonts/cipher-template.ttf'))
+    .then((response) => response.arrayBuffer())
+    .then((buffer) => new Uint8Array(buffer));
+  return templatePromise;
+};
+
+const options = () => ({
+  undoBidi: $('undo-bidi').checked,
+  foldHomoglyphs: $('fold-homoglyphs').checked,
+  stripInvisible: $('strip-invisible').checked,
+});
+
+async function decodeText(raw, { font } = {}) {
+  const opts = options();
+  let text = raw;
+  if (opts.undoBidi) text = undoBidiChunks(text);
+  if (font) text = decodeCipherText(text, font, await loadTemplate());
+  if (opts.foldHomoglyphs) text = foldHomoglyphs(text);
+  if (opts.stripInvisible) text = stripInvisible(text);
+  return text;
+}
+
+/* ---------- Tabs ---------- */
+const tabs = [$('tab-text'), $('tab-file')];
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
+    $('panel-text').hidden = tab !== $('tab-text');
+    $('panel-file').hidden = tab !== $('tab-file');
+  });
+}
+
+/* ---------- Text mode ---------- */
+$('font-file').addEventListener('change', async () => {
+  const file = $('font-file').files?.[0];
   if (!file) return;
-  fontBytes = new Uint8Array(await file.arrayBuffer());
-  $('fontName').textContent = file.name;
-  status(`Đã nạp font: ${file.name}`);
+  selectedFont = new Uint8Array(await file.arrayBuffer());
+  $('font-name').textContent = file.name;
+  setStatus(`Đã nạp font: ${file.name}`);
 });
 
 function extractEmbeddedFont(text) {
@@ -32,48 +68,140 @@ function extractEmbeddedFont(text) {
   return bytes;
 }
 
-async function loadTemplate() {
-  const response = await fetch(chrome.runtime.getURL('fonts/cipher-template.ttf'));
-  return new Uint8Array(await response.arrayBuffer());
-}
+$('clear').addEventListener('click', () => {
+  $('input').value = '';
+  $('output').textContent = '';
+  $('scraped').textContent = '';
+  $('copy').disabled = true;
+  lastDecoded = '';
+  setStatus('');
+});
 
 $('decode').addEventListener('click', async () => {
   const raw = $('input').value;
   if (!raw.trim()) {
-    status('Dán văn bản cần giải mã trước.');
+    setStatus('Dán văn bản cần giải mã trước.');
     return;
   }
-  let text = raw;
-  const embedded = extractEmbeddedFont(raw);
-  const font = fontBytes ?? embedded;
+  const font = selectedFont ?? extractEmbeddedFont(raw);
   try {
-    if ($('undoBidi').checked) text = undoBidiChunks(text);
-    if (font) text = decodeCipherText(text, font, await loadTemplate());
-    if ($('foldHomoglyphs').checked) text = foldHomoglyphs(text);
-    if ($('stripInvisible').checked) text = stripInvisible(text);
-    $('output').value = text;
-    const leftover = remainingPrivateUse(text);
+    const decoded = await decodeText(raw, { font });
+    lastDecoded = decoded;
+    $('output').textContent = decoded;
+    $('scraped').textContent = raw.slice(0, 600);
+    $('copy').disabled = !decoded;
+    const leftover = remainingPrivateUse(decoded);
     if (!font) {
-      status('Không có font: chỉ hoàn nguyên được lớp homoglyph/ký tự vô hình. Chọn file .ttf hoặc dán HTML có nhúng font.');
+      setStatus('Không có font: chỉ hoàn nguyên được lớp homoglyph/ký tự vô hình. Chọn .ttf hoặc dán HTML có nhúng font.');
     } else if (leftover) {
-      status(`Đã giải mã, nhưng còn ${leftover} ký tự PUA chưa khớp glyph nào.`);
+      setStatus(`Đã giải mã, còn ${leftover} ký tự PUA chưa khớp glyph nào.`);
     } else {
-      status('Giải mã hoàn tất bằng font nhúng.');
+      setStatus('Giải mã hoàn tất bằng font nhúng.');
     }
   } catch (error) {
-    status(`Lỗi: ${error.message}`);
+    setStatus(`Lỗi: ${error.message}`);
   }
 });
 
 $('copy').addEventListener('click', async () => {
-  const output = $('output').value;
-  if (!output) return;
+  if (!lastDecoded) return;
   try {
-    await navigator.clipboard.writeText(output);
-    status('Đã copy kết quả.');
+    await navigator.clipboard.writeText(lastDecoded);
+    setStatus('Đã copy kết quả.');
   } catch {
-    $('output').select();
-    document.execCommand('copy');
-    status('Đã copy kết quả.');
+    setStatus('Không copy được vào clipboard.');
   }
+});
+
+/* ---------- File mode ---------- */
+function download(data, filename, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function processFile(file) {
+  const name = file.name.toLowerCase();
+  if (!name.endsWith('.pdf') && !name.endsWith('.docx')) {
+    setStatus('Chỉ hỗ trợ PDF và Word (.docx).');
+    return;
+  }
+  $('drop').classList.add('busy');
+  setStatus(`Đang xử lý ${file.name}…`);
+  try {
+    const buffer = new Uint8Array(await file.arrayBuffer());
+    let text = '';
+    let embeddedFonts = [];
+    if (name.endsWith('.docx')) {
+      const { extractDocxText } = await import('./lib/docx.js');
+      text = await extractDocxText(buffer);
+    } else {
+      const { extractPdf } = await import('./lib/pdf-parse.js');
+      const result = await extractPdf(buffer);
+      text = result.text;
+      embeddedFonts = result.fonts;
+    }
+    if (!text.trim()) {
+      setStatus('Không trích được văn bản từ file. PDF dạng scan ảnh cần OCR – chưa hỗ trợ.');
+      return;
+    }
+    const template = await loadTemplate();
+    let decoded = text;
+    for (const font of embeddedFonts) decoded = decodeCipherText(decoded, font, template);
+    decoded = await decodeText(decoded);
+    lastDecoded = decoded;
+    $('file-output').textContent = decoded;
+    $('file-summary').textContent =
+      `${file.name} · ${embeddedFonts.length} font nhúng · ${decoded.length.toLocaleString('vi')} ký tự`;
+    $('file-result').hidden = false;
+    const leftover = remainingPrivateUse(decoded);
+    setStatus(leftover ? `Đã giải mã, còn ${leftover} ký tự PUA chưa khớp.` : 'Giải mã file hoàn tất.');
+  } catch (error) {
+    setStatus(`Lỗi: ${error.message}`);
+  } finally {
+    $('drop').classList.remove('busy');
+  }
+}
+
+$('file-input').addEventListener('change', () => {
+  const file = $('file-input').files?.[0];
+  if (file) processFile(file);
+});
+
+for (const type of ['dragenter', 'dragover']) {
+  $('drop').addEventListener(type, (event) => {
+    event.preventDefault();
+    $('drop').classList.add('over');
+  });
+}
+for (const type of ['dragleave', 'drop']) {
+  $('drop').addEventListener(type, (event) => {
+    event.preventDefault();
+    $('drop').classList.remove('over');
+  });
+}
+$('drop').addEventListener('drop', (event) => {
+  const file = event.dataTransfer?.files?.[0];
+  if (file) processFile(file);
+});
+
+$('save-txt').addEventListener('click', () => {
+  if (lastDecoded) download(lastDecoded, 'sans-ai-unwrapped.txt', 'text/plain;charset=utf-8');
+});
+$('save-docx').addEventListener('click', async () => {
+  if (!lastDecoded) return;
+  const { buildDocx } = await import('./lib/docx.js');
+  download(buildDocx(lastDecoded), 'sans-ai-unwrapped.docx',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+});
+$('save-pdf').addEventListener('click', async () => {
+  if (!lastDecoded) return;
+  const { buildPdf } = await import('./lib/pdf-write.js');
+  download(buildPdf(lastDecoded, { title: 'Sans AI Unwrap' }), 'sans-ai-unwrapped.pdf', 'application/pdf');
 });
