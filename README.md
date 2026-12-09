@@ -6,9 +6,9 @@
 # Sans AI Unwrap
 
 <p align="center">
-  <a href="screenshots/a.png"><img src="screenshots/a.png" alt="Sans AI Unwrap – screenshot a" width="330"></a>
+  <a href="screenshots/ui1.png"><img src="screenshots/ui1.png" alt="Sans AI Unwrap – UI 1" width="330"></a>
   &nbsp;&nbsp;
-  <a href="screenshots/b.png"><img src="screenshots/b.png" alt="Sans AI Unwrap – screenshot b" width="330"></a>
+  <a href="screenshots/ui2.png"><img src="screenshots/ui2.png" alt="Sans AI Unwrap – UI 2" width="330"></a>
 </p>
 
 An Edge/Chrome (MV3) extension that **reverses** the text obfuscation produced by [Sans AI](https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai) ("the machine resistant font") – and, in doing so, demonstrates that the scheme is obfuscation, not encryption.
@@ -69,6 +69,12 @@ Because the cipher font is embedded in the protected content itself, the mapping
 3. **Shape-match every PUA character** (`lib/decode.js`) – each PUA glyph is compared against the bundled template font using the Hausdorff distance between densely sampled outlines, pre-filtered by advance width, contour count and bounding box. The nearest template glyph identifies the original character.
 4. **Fold homoglyphs back** – Cyrillic/Greek lookalikes → Latin.
 5. **Strip invisible characters** – zero-width joiners, bidi controls, BOM, etc.
+
+<p align="center">
+  <a href="screenshots/a.png"><img src="screenshots/a.png" alt="Comparison a" width="330"></a>
+  &nbsp;&nbsp;
+  <a href="screenshots/b.png"><img src="screenshots/b.png" alt="Comparison b" width="330"></a>
+</p>
 
 ## Install
 

@@ -6,9 +6,9 @@
 # Sans AI Unwrap
 
 <p align="center">
-  <a href="screenshots/a.png"><img src="screenshots/a.png" alt="Sans AI Unwrap – ảnh chụp a" width="330"></a>
+  <a href="screenshots/ui1.png"><img src="screenshots/ui1.png" alt="Sans AI Unwrap – giao diện 1" width="330"></a>
   &nbsp;&nbsp;
-  <a href="screenshots/b.png"><img src="screenshots/b.png" alt="Sans AI Unwrap – ảnh chụp b" width="330"></a>
+  <a href="screenshots/ui2.png"><img src="screenshots/ui2.png" alt="Sans AI Unwrap – giao diện 2" width="330"></a>
 </p>
 
 Extension Edge/Chrome (MV3) để **giải mã ngược** văn bản bị làm rối bởi [Sans AI](https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai) ("the machine resistant font") – và qua đó chứng minh bằng thực nghiệm rằng cơ chế này là *obfuscation*, không phải mã hoá thật.
@@ -69,6 +69,12 @@ Vì font mã hoá được nhúng ngay trong nội dung gửi đi, bảng ánh x
 3. **So khớp hình dạng từng ký tự PUA** (`lib/decode.js`) – mỗi glyph PUA được so với font template đi kèm bằng khoảng cách Hausdorff trên đường bao được lấy mẫu dày, lọc trước theo advance, số contour và bounding box. Glyph template gần nhất xác định ký tự gốc.
 4. **Đổi homoglyph về Latin** – Cyrillic/Greek giả dạng → Latin.
 5. **Xoá ký tự vô hình** – zero-width joiner, bidi control, BOM…
+
+<p align="center">
+  <a href="screenshots/a.png"><img src="screenshots/a.png" alt="So sánh a" width="330"></a>
+  &nbsp;&nbsp;
+  <a href="screenshots/b.png"><img src="screenshots/b.png" alt="So sánh b" width="330"></a>
+</p>
 
 ## Cài đặt
 
