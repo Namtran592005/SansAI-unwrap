@@ -5,6 +5,12 @@
 
 # Sans AI Unwrap
 
+<p align="center">
+  <a href="screenshots/a.png"><img src="screenshots/a.png" alt="Sans AI Unwrap – screenshot a" width="330"></a>
+  &nbsp;&nbsp;
+  <a href="screenshots/b.png"><img src="screenshots/b.png" alt="Sans AI Unwrap – screenshot b" width="330"></a>
+</p>
+
 An Edge/Chrome (MV3) extension that **reverses** the text obfuscation produced by [Sans AI](https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai) ("the machine resistant font") – and, in doing so, demonstrates that the scheme is obfuscation, not encryption.
 
 ---
@@ -117,6 +123,8 @@ node test/files.mjs     "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Exte
 | `fonts/cipher-template.ttf` | Template font used for shape matching |
 | `test/roundtrip.mjs` | Text round-trip test |
 | `test/files.mjs` | File-mode tests (docx, PDF, protected PDF) |
+| `test/original/` | Protected sample PDF used as an input |
+| `test/decode/` | Decoded sample output (.docx, .pdf) |
 
 ## Caveats
 

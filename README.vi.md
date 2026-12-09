@@ -5,6 +5,12 @@
 
 # Sans AI Unwrap
 
+<p align="center">
+  <a href="screenshots/a.png"><img src="screenshots/a.png" alt="Sans AI Unwrap – ảnh chụp a" width="330"></a>
+  &nbsp;&nbsp;
+  <a href="screenshots/b.png"><img src="screenshots/b.png" alt="Sans AI Unwrap – ảnh chụp b" width="330"></a>
+</p>
+
 Extension Edge/Chrome (MV3) để **giải mã ngược** văn bản bị làm rối bởi [Sans AI](https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai) ("the machine resistant font") – và qua đó chứng minh bằng thực nghiệm rằng cơ chế này là *obfuscation*, không phải mã hoá thật.
 
 ---
@@ -117,6 +123,8 @@ node test/files.mjs     "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Exte
 | `fonts/cipher-template.ttf` | Font template dùng để so khớp hình dạng |
 | `test/roundtrip.mjs` | Test round-trip văn bản |
 | `test/files.mjs` | Test chế độ file (docx, PDF, PDF bảo vệ) |
+| `test/original/` | File PDF đã bảo vệ dùng làm mẫu đầu vào |
+| `test/decode/` | Kết quả giải mã mẫu (.docx, .pdf) |
 
 ## Lưu ý
 
